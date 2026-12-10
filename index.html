@@ -6729,7 +6729,9 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    ⟳ 2026-10-16f: chạm nút ⇒ ảnh xong là **LƯU THẲNG XUỐNG MÁY** (`shotSaveToDevice()`) — không
       hiện ảnh, không mở bảng chia sẻ (yêu cầu: “chụp màn hình luôn, không cần tạo ảnh hay chia
       sẻ gì cả”); `#shotModal` chỉ còn là **ĐƯỜNG DỰ PHÒNG** cho máy không cho tải tự động.
-   ⛔ KHÔNG có dòng “ID hóa đơn” của ảnh: dữ liệu không có cột đó (người dùng đã chốt bỏ).
+   ⟳ 2026-12-10: dòng “ID hóa đơn: …” ĐÃ DỰNG LẠI theo ảnh người dùng (2026-11-18 từng bỏ) — số lấy
+   từ cột **`ID_HDON`** của tệp Excel (⟳ 2026-12-10 tiếp 5: BỎ hẳn đường lấy `so_tbi`); xem
+   `renderPay()` + `.pay-inv-id`.
    ⚠️ Viên “HĐ tiền điện” (`.pay-badge`) là **NỀN CAM VÀNG `#e8a822` + CHỮ TRẮNG + CHẤM TRẮNG**
    — màu lấy NGUYÊN từ ảnh người dùng gửi (xem chú thích ở rule). Người dùng đã CHỐT chữ
    trắng qua hỏi đáp và biết rõ tương phản rất thấp. Ghi lại để lần sau đo thấy số thấp thì
@@ -6755,7 +6757,11 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    chiều cao thật và cả tấm tự cuộn (`.modal` đã có `overflow-y: auto`).
    ⚠️ Viết `.modal.pay-modal` (HAI lớp) mới THẮNG `.modal` chắc chắn: hai selector cùng độ ưu
    tiên (0,1,0) nên `.pay-modal` đơn thuần chỉ ăn được NHỜ THỨ TỰ khai trong file. */
-.modal.pay-modal { display: flex; flex-direction: column; min-height: 0; max-height: 96vh; }   /* ⟳ 2026-11-01 (“bỏ hàng trắng giữa 2 hàng số tiền”): `min-height: 68vh` → **0** — tấm CO THEO RUỘT nên hàng “Tổng số tiền” nằm sát hàng số của kỳ, không còn khoảng trắng lớn ở giữa. */
+/* ⟳ 2026-12-10 (tiếp 7, yêu cầu “bảng này viền bên trái bo tròn hơn, bên phải thẳng”): tấm THANH TOÁN
+   bo **28px** ở 2 góc TRÁI, 2 góc PHẢI **vuông** (0). Ghi đè `border-radius: 20px 20px 0 0` của `.modal`
+   (0,1,0) bằng `.modal.pay-modal` (0,2,0) ⇒ chỉ tấm này đổi, 3 tấm kia giữ nguyên.
+   ⛔ Đừng sửa `.modal` gốc: tấm “Chi tiết” / “Nợ cũ” / “Lọc” vẫn phải bo đều 2 góc trên. */
+.modal.pay-modal { border-radius: 28px 0 28px 0; display: flex; flex-direction: column; min-height: 0; max-height: 96vh; }   /* ⟳ 2026-11-01 (“bỏ hàng trắng giữa 2 hàng số tiền”): `min-height: 68vh` → **0** — tấm CO THEO RUỘT nên hàng “Tổng số tiền” nằm sát hàng số của kỳ, không còn khoảng trắng lớn ở giữa. */
 .modal.pay-modal > .modal-handle,
 .modal.pay-modal > .pay-hd { flex: 0 0 auto; }   /* tay nắm + tiêu đề KHÔNG bị bóp khi ruột giãn */
 /* ⚠️ `.pay-foot` nằm TRONG `.pay-body` (do `renderPay` dựng cả ruột lẫn khối đáy vào `#payBody`),
@@ -6770,7 +6776,7 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    thứ làm tấm trông cao/to thật (xem bài học ở khối chiều cao ngay trên). Sửa đệm ở một hàng
    mà quên hàng khác là tấm lại lệch khoảng trống. */
 .pay-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 8px; color: var(--text); font-family: 'Inter', sans-serif; }
-.pay-title { font-size: 18px; font-weight: 700; }
+.pay-title { font-size: 18px; font-weight: 400; }   /* ⟳ 2026-12-10 (tiếp 7): `500` → **`400`** (yêu cầu “chữ thanh toán điểm dùng điện … nét mỏng lại”).   /* ⟳ 2026-12-10 (tiếp 4): `600` → **`500`** (yêu cầu “nét chữ các chữ trong bảng xem thông báo KH mỏng lại”). Trước đó 2026-12-10 đã hạ 700 → 600 theo ảnh. */
 .pay-x { flex: 0 0 auto; background: rgba(0,0,0,0.06); border: none; color: #64748b; font-size: 14px; line-height: 1; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
 .pay-row { display: flex; align-items: center; gap: 10px; padding: 15px 16px; }
 .pay-row-txt { font-size: 15px; color: var(--text-dim); }
@@ -6812,8 +6818,13 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    một dữ liệu. Muốn mỏng hơn nữa thì đổi số thành `300` — Inter 300 (“Light”) ĐÃ được nạp
    ở `@import` đầu file nên không phải thêm gì. */
 .pay-code-val { font-size: 16px; font-weight: 400; color: var(--text); letter-spacing: 0.01em; word-break: break-all; }
-.pay-qr { width: 38px; height: 38px; border: 1.5px solid #60a5fa; border-radius: 9px; background: transparent; color: #60a5fa; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0; }   /* ⟳ 2026-10-13l: `42px` → `38px` cùng lượt với đệm ô mã KH — nút phải thấp hơn đệm mới ăn */
-.pay-qr { border-color: #2563eb; color: #2563eb; }   /* ⟳ 2026-10-13h: luôn tông đậm — nền tấm luôn trắng *//* Tên khách hàng: chỉ còn là CHỮ (chữ xanh như ảnh).
+.pay-qr { width: 38px; height: 38px; border: 0; border-radius: 10px; background: none;   /* ⟳ 2026-12-10 (tiếp 7, yêu cầu “ảnh qrcode giống tôi gửi”): nền trắng trong → **hơi xanh nhạt `#f2f5fd`** như ô icon trong ảnh. */ color: #60a5fa; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0; }   /* ⟳ 2026-10-13l: `42px` → `38px` cùng lượt với đệm ô mã KH — nút phải thấp hơn đệm mới ăn */
+.pay-qr { border-color: #2563eb; color: #2563eb; }   /* ⟳ 2026-10-13h: luôn tông đậm — nền tấm luôn trắng */
+/* ⟳ 2026-12-10 (tiếp 10): ẢNH ICON QR — nút `.pay-qr` nay KHÔNG tự vẽ viền/nền nữa,
+   ảnh người dùng gửi đã có sẵn viên bo góc + nền xanh nhạt + mã QR xanh đậm.
+   Ảnh nhúng thẳng dạng base64 trong hằng `IC_QR` (app vẫn chỉ MỘT tệp HTML). */
+.pay-qr-img { width: 38px; height: 38px; border-radius: 10px; display: block; }
+/* Tên khách hàng: chỉ còn là CHỮ (chữ xanh như ảnh).
   ⟳ 2026-10-15: ⛔ CHẠM VÀO TÊN KHÔNG MỞ TẤM “CHI TIẾT” NỮA (yêu cầu người dùng: “tôi muốn
   ẩn chức năng khi chạm vào tên kh vẫn hiển thị bảng modal”) — `onclick` đã gỡ khỏi
   `.pay-name` và hàm `payOpenDetail()` đã XOÁ. Nhờ vậy tên khách ở tấm này thuần HIỂN THỊ,
@@ -6825,15 +6836,21 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
 /* “Nét tên KH mỏng hơn” (yêu cầu người dùng): `600` → **`400`** — nay tên khách cùng nét với
    mã khách hàng ở ô trên nên hai dòng không còn “nặng nhẹ” lệch nhau. Vẫn giữ màu xanh để
    thấy là chạm được. Muốn mỏng hơn nữa thì đổi thành `300` (Inter 300 đã nạp sẵn). */
-.pay-name { display: inline-block; align-self: flex-start; margin: 15px 16px 0; font-size: 16px; font-weight: 400; color: #60a5fa; font-family: 'Inter', sans-serif; }   /* ⟳ 2026-10-15: bỏ `cursor: pointer` cùng lượt với việc gỡ `onclick` — con trỏ bàn tay sẽ nói dối (tên khách không còn bấm được) */
+.pay-name { display: inline-block; align-self: flex-start; margin: 21px 16px 0; font-size: 16px; font-weight: 400; color: #60a5fa; font-family: 'Inter', sans-serif; }   /* ⟳ 2026-10-15: bỏ `cursor: pointer` cùng lượt với việc gỡ `onclick` — con trỏ bàn tay sẽ nói dối (tên khách không còn bấm được) */
 .pay-name { color: #2563eb; }   /* ⟳ 2026-10-13h: luôn tông đậm (nền tấm luôn trắng) */
 .pay-addr { display: flex; gap: 7px; padding: 13px 16px 0; font-size: 15px; color: var(--text); line-height: 1.4; }
 .pay-addr svg { flex: 0 0 auto; margin-top: 2px; color: #dc2626; }
-.pay-count { padding: 18px 16px 4px; font-size: 16px; font-weight: 600; color: var(--text); }
+.pay-count { padding: 18px 16px 4px; font-size: 16px; font-weight: 400;   /* ⟳ 2026-12-10 (tiếp 11, “nét chữ trong bảng xem thông báo mỏng lại”): 500 → 400. */ color: var(--text); }   /* ⟳ 2026-12-10 (tiếp 4): `600` → **`500`** (nét mỏng hơn). */
 .pay-count b { color: #dc2626; }
 .pay-inv { padding: 18px 16px 0; }
-.pay-dot { font-size: 16px; font-weight: 700; color: var(--text); }
+.pay-dot { font-size: 15px; font-weight: 400; color: var(--text); padding-left: 30px; }   /* ⟳ 2026-12-10 (tiếp 7): `600` → **`400`** (yêu cầu “đợt 1-11/2026 … nét mỏng lại”). */   /* ⟳ 2026-12-10 (tiếp 4): `700` → **`600`** (nét mỏng hơn). */   /* ⟳ 2026-12-10 (ảnh người dùng): “Đợt …” thụt vào ĐÚNG cột của viên “HĐ tiền điện” (đệm trái 30px = ô tích 20 + khe 10); trước đây nó sát mép trái. */   /* ⟳ 2026-12-10: `16px` → **`15px`** — ảnh đo được 105,3px CSS cho “Đợt 1-10/2026”, 16px của ta ra 111,2px. */
 .pay-inv-l2 { display: flex; align-items: center; gap: 10px; padding-top: 10px; }
+/* ⟳ 2026-12-10 (yêu cầu “dựng lại … chữ xanh “Xem giấy báo” … như ảnh”): chữ XANH nằm CUỐI hàng
+   viên “HĐ tiền điện” (`margin-left: auto`), cỡ 14px/600, màu `#2563eb` của app. `margin-right: 18px`
+   ⇒ chữ nằm SÁT MÉP PHẢI, thẳng mép với số tiền (yêu cầu 2026-12-10 “cho chữ xem giấy báo nằm
+   sát về bên phải”; trước đó có `margin-right: 18px` theo ảnh cũ). ⚠️ Đây là CHỮ HIỂN THỊ (không phải liên kết): app không còn tờ giấy
+   báo nào để mở ⇒ ⛔ đừng thêm `cursor: pointer`. */
+.pay-notice { margin-left: auto; margin-right: 0; font-size: 14px; font-weight: 400;   /* ⟳ 2026-12-10 (tiếp 11): 500 → 400. */ color: #2563eb; white-space: nowrap; }   /* ⟳ 2026-12-10 (tiếp 4): `600` → **`500`** (yêu cầu “chữ xem giấy báo … nét mỏng lại”). */
 /* Viên “HĐ tiền điện” — ⟳ 2026-10-13g: LẤY MÀU TỪ CHÍNH ẢNH NGƯỜI DÙNG GỬI (“chỉnh như trong
    ảnh”). Đo pixel ảnh đó (`System.Drawing`, dòng y giữa viên): viên **R=232 G=168 B=34 =
    `#e8a822`** (cam vàng), **chấm TRẮNG** `#fefeff`, đệm trái ≈ 1,3× đường kính chấm.
@@ -6867,7 +6884,7 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    chấm `8px` → **`9px`** ⇒ viên **125×30**, khớp ảnh. Cỡ chữ GIỮ NGUYÊN 14px (ảnh cũng ~14px).
    ⛔ Nếu sau này thấy viên to quá thì hạ ĐỒNG THỜI `font-size` theo, đừng chỉ hạ đệm — hạ đệm
    mà giữ chữ là quay lại đúng cái dẹt vừa chữa. */
-.pay-badge { display: inline-flex; align-items: center; gap: 9px; background: #e8a822; color: #ffffff; font-size: 14px; font-weight: 600; padding: 6.5px 12px; border-radius: 999px; white-space: nowrap; }
+.pay-badge { display: inline-flex; align-items: center; gap: 6px; background: #e8a822; color: #ffffff; font-size: 13px; font-weight: 400; padding: 8.5px 10px;   /* ⟳ 2026-12-10 (tiếp 11): 500 → 400. */ border-radius: 16px 8px 8px 16px;   /* ⛔ 2026-12-10 (tiếp 14): GÓC TRÁI LÀ 16px (nửa chiều cao viên 32px) chứ KHÔNG phải 999px — đặt 999px thì 999+8 > bề rộng 111px, trình duyệt CO ĐỀU mọi bán kính (hệ số 111/1007) nên 2 góc phải còn ~0,9px, trông như vuông. */ white-space: nowrap; }   /* ⟳ 2026-12-10 (tiếp 13, yêu cầu “cho viền bên phải tab màu cam bo cong nhẹ 2 góc 1 tí”): góc PHẢI vuông (0) → 6px; TRÁI vẫn bo hết 999px. */   /* ⟳ 2026-12-10 (tiếp 12, yêu cầu “viền cam phía bên trái cong hơn, phía bên phải thẳng”): 4 góc 14px → TRÁI bo hết (999px = nửa chiều cao), PHẢI vuông (0). */   /* ⟳ 2026-12-10 (tiếp 4): `600` → **`500`** (nét mỏng hơn) và bán kính **999px → `14px`** = bo góc ít đi 2px so với mức tròn hoàn toàn (viên cao 32px ⇒ nửa chiều cao là 16px). Nền VẪN `#e8a822` (cam vàng của ảnh) — ⛔ đừng đổi mã màu. */   /* ⟳ 2026-12-10: theo ảnh — viên **110×34** (chữ 13px · đệm `8.5px 10px` · khe 6); bản cũ 14px/`6.5px 12px`/khe 9 ra **124,7×30,3** (rộng hơn, dẹt hơn ảnh). */
 .pay-badge::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ffffff; flex: 0 0 auto; }
 /* ⟳ 2026-10-13p: **HAI HÀNG SỐ TIỀN CANH THẲNG NHAU + SỐ TRÊN MÀU ĐEN** (yêu cầu: “canh chỉnh
    2 hàng số tiền bằng nhau, và số tiền ở trên màu đen”).
@@ -6887,7 +6904,20 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    ⚠️ Trước đây (2026-10-13n) tôi đã kéo hàng trên về ĐỎ cho “cùng màu” — người dùng nay chọn
    ngược lại: chỉ cần cùng CỠ và canh thẳng, màu để hàng trên đen / hàng dưới đỏ. ⛔ ĐỪNG gộp
    màu hai hàng lại lần nữa. */
-.pay-inv-amt { text-align: right; font-size: 17px; font-weight: 700; color: #0f172a; padding: 12px 0 16px; border-bottom: 1px solid var(--border); }
+/* ⟳ 2026-12-10 (yêu cầu “dựng lại dòng “ID hóa đơn: …” … canh đúng vị trí như ảnh”): hàng này
+   nay là CỘT FLEX: bên TRÁI là nhãn “ID hóa đơn: <số>” màu xám 14px (thụt 30px = đúng cột
+   “Đợt …”/viên), bên PHẢI là số tiền (`margin-left: auto`) — trước đây cả hàng chỉ có số tiền
+   canh phải. ⛔ Số tiền vẫn 15px/700 và vẫn cùng mép phải với hàng “Tổng số tiền”. */
+.pay-inv-amt { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 10px; text-align: right; font-size: 15px; font-weight: 400;   /* ⟳ 2026-12-10 (tiếp 7): `600` → **`400`** — số tiền nằm dưới chữ “Xem giấy báo”, yêu cầu nét mỏng lại. */ color: #0f172a; padding: 12px 0 16px 30px; border-bottom: 1px solid var(--border); }
+.pay-inv-id { flex: 0 1 auto; min-width: 0; font-size: 14px; font-weight: 400; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* nhãn ID: xám cho nhạt như ảnh (trên nền trắng 4,76:1 ✓); ⛔ đừng cho in đậm 700 như số tiền. `nowrap` + cắt `…` để số dài không xuống dòng đẩy số tiền xuống dưới. */
+/* ⟳ 2026-12-10 (yêu cầu “cho số ID như màu chữ xem giấy báo”): SỐ ID = **XANH `#2563eb`** y hệt
+   `.pay-notice`; nhãn “ID hóa đơn:” vẫn xám. ⛔ Giữ `font-weight: 400` — ảnh không in đậm số này. */
+.pay-inv-id b { color: #2563eb; font-weight: 400; }
+.pay-inv-sum { margin-left: auto; flex: 0 0 auto; white-space: nowrap; }
+/* Ở máy HẸP (≤359px) bỏ đệm thụt 30px của hàng ID: nếu giữ, “ID hóa đơn: <10 số>” + số tiền không
+   đủ chỗ nên mã bị cắt “…” (đo ở 320px: cần 151+10+107 = 268px mà chỉ còn 241px). Bỏ thụt ⇒ còn
+   271px ⇒ vừa đủ, mã hiện ĐỦ SỐ. ⛔ Không hạ cỡ chữ: 14px là cỡ của ảnh. */
+@media (max-width: 359.98px) { .pay-inv-amt { padding-left: 0; } }   /* ⛔ `flex: 0 0 auto` + `nowrap`: thiếu là chữ “VNĐ” rớt xuống dòng riêng khi mã ID dài. */   /* ⟳ 2026-12-10: `17px` → **`15px`** — số tiền của kỳ trong ảnh rộng 105,3px CSS, 17px của ta ra 123,4px. ⛔ Vẫn 700 (ảnh in đậm) và vẫn cùng mép phải với hàng “Tổng số tiền”. */
 .pay-inv:last-child .pay-inv-amt { border-bottom: none; }
 /* ⟳ 2026-11-01 (yêu cầu “bỏ hàng trắng giữa 2 hàng số tiền”): dải trắng giữa hàng số của KỲ CUỐI
    và hàng “Tổng số tiền” = đệm dưới 16px + đệm trên 15px + khe `margin-top: auto` (khi tấm cao hơn
@@ -6900,8 +6930,8 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    `.modal` để không hở dải màu — `.modal` là `#1a1d24`, theme sáng `#f0f1f4`). */
 .pay-foot { position: sticky; bottom: 0; margin-top: 8px; padding: 8px 16px 17px; border-top: 1px solid var(--border); background: #1a1d24; }   /* ⟳ 2026-11-01 (“bỏ hàng trắng giữa 2 hàng số tiền”): đệm trên 15 → **8px**. */
 .pay-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pay-foot-lb { font-size: 16px; font-weight: 600; color: #dc2626; }
-.pay-foot-val { font-size: 17px; font-weight: 700; color: #dc2626; }
+.pay-foot-lb { font-size: 18px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-10 (tiếp 11, “chữ Tổng số tiền lớn hơn 1 tí” + nét mỏng): 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4, yêu cầu “chữ Tổng số tiền lớn hơn 1 tí và nét mỏng lại”): `16px/700` → **`17px/600`**. */
+.pay-foot-val { font-size: 18px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-10 (tiếp 11): cùng nấc với nhãn — 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4): cùng nấc với nhãn — **`17px/600`** (trước `16px/700`), hai bên vẫn cùng cỡ và cùng mép phải. */
 /* ⛔ MỖI SỐ TIỀN TRONG TẤM CHỈ MỘT MÀU — ⟳ 2026-10-13j (yêu cầu: “tôi muốn số tiền chỉ hiển thị
    1 màu”).
    NGUYÊN NHÂN GỐC: `fmtHtml()` bọc **chữ số ĐẦU** của mọi số 1.000.000–1.999.999 vào
@@ -6923,7 +6953,7 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    ĐO: chữ trắng trên `#d32f2f` = **4,98:1** ✓ (trên ngưỡng 4,5 cho chữ đậm 16px).
    ⚠️ `#d32f2f` GIỮ NGUYÊN ở hai theme (giống viên hổ phách `.pay-badge`): nền đỏ + chữ trắng
    đọc được trên cả nền sáng và tối nên không cần bản riêng cho theme sáng. */
-.pay-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 10px; background: #d32f2f; color: #ffffff; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; }
+.pay-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 10px; background: #d32f2f; color: #ffffff; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 400; cursor: pointer;   /* ⟳ 2026-12-10 (tiếp 11): 500 → 400. */ }   /* ⟳ 2026-12-10 (tiếp 4): `700` → **`500`** (yêu cầu “chữ … tiếp tục thanh toán nét mỏng lại”). */
 .pay-go:active { background: #b3261e; }
 .pay-go-ico { flex: 0 0 auto; }
 /* ⚠️ LIGHT MODE PHẢI KHAI LẠI TỪNG CHỖ DÙNG `--text`/`--border`: trong `body.light-mode` app
@@ -8850,6 +8880,12 @@ body:not(.light-mode) .kh-card-top .kh-thang.multi-month { text-decoration-color
 .kh-thang { display: inline-flex; align-items: center; gap: 4px; }
 .kh-thang .ic { width: 14px; height: 14px; flex: 0 0 auto; opacity: 0.9; }
 
+/* 🗑 2026-12-10: NÚT NÀY ĐÃ BỊ GỠ KHỎI GIAO DIỆN (yêu cầu “cho các chức năng nút tiện ích vô menu
+   khi nhấn giữ sđt, và bỏ nút tiện ích”) — markup `renderCards` không còn dựng `<button class="kh-chev">`,
+   3 mục của nó đã dời vào hộp NHẤN-GIỮ SĐT `#lpSdtBox` (xem `_lpSdtMa` · `lpSdtFnCopy/Notice/Detail`).
+   ⇒ TOÀN BỘ khối CSS `.kh-chev` dưới đây (và 1 dòng `@media print` ẩn nó) nay KHÔNG còn phần tử nào
+   khớp. GIỮ NGUYÊN (không xoá) để bật lại dễ: chỉ cần dựng lại đúng thẻ `<button class="kh-chev" …
+   onclick="openCardFn(this)">Tiện ích</button>` ở cuối `.kh-phone-row`. ⛔ Đừng gắn lại nếu chưa hỏi. */
 /* 6) TAB **“TIỆN ÍCH”** Ở HÀNG SĐT (2026-11-19 — yêu cầu “dời nút mũi tên xuống cùng hàng sdt và
    đổi nút mũi tên thành tab Tiện ích”).
    · Nút `.kh-chev` KHÔNG còn `position: absolute` ở mép phải thẻ: nay là CON CUỐI của
@@ -10334,43 +10370,14 @@ body.light-mode .login-err { color: #dc2626; }
            không nhận được bàn phím nếu không tự viết `tabindex` + `keydown`.
            ⛔ ĐỪNG đặt `aria-hidden="true"` nữa: nút mà ẩn với trình đọc màn hình là nút chết.
            Nhãn `aria-label`/`title` do `syncThemeToggle()` cập nhật theo theme — đừng ghi cứng. -->
-    <button class="theme-logo" type="button" id="themeLogoBtn" onclick="toggleTheme()"
-            aria-label="Chuyển sang chế độ sáng" title="Chuyển sang chế độ sáng">
-      <!-- LOGO NGÔI SAO 4 CÁNH — TỐI GIẢN, ĐÚNG 2 MÀU TRẮNG/ĐEN (yêu cầu người dùng:
-           “đổi icon tia sét qua hình ngôi sao này và chỉnh cho ngôi sao phong cách tối giản
-           2 màu trắng đen”, kèm ảnh một ngôi sao 4 cánh 3 tầng xanh/đỏ/vàng).
-           Ngôi sao 3 tầng của ảnh ⇒ **2 tầng** (vì chỉ được 2 màu): một sao LỚN + một sao NHỎ
-           lồng bên trong, cùng dạng, tỉ lệ **0,52** (tâm hai sao TRÙNG nhau).
-           Hai màu lấy từ token `--logo-outer` / `--logo-inner` (khai ở `:root` + `body.light-mode`)
-           và 🔁 **ĐẢO CỰC theo chế độ**: tối = sao TRẮNG + lõi ĐEN · sáng = sao ĐEN + lõi TRẮNG.
-           Đảo cực là BẮT BUỘC, không phải trang trí: header tối `rgb(26,29,36)` mà giữ sao đen là
-           phần sao LỚN biến mất, logo teo còn đúng lõi — đổi theme mà logo nhảy kích thước.
-           ⚠️ HÌNH HỌC: vẫn `viewBox 0 0 44 44` và 4 đỉnh sao vẫn ở **2 → 42** (đúng hộp 40×40
-           của đường tròn cũ) ⇒ hộp SVG, `x` của tiêu đề, chiều cao header KHÔNG đổi.
-           💡 Tương phản (ĐO LIVE): hai màu của logo `#ffffff` ↔ `#111827` = **17,74:1** · sao trắng
-           trên header tối `rgb(26,29,36)` = **16,86** · sao đen trên header sáng `#f1f5f9` = **16,19**
-           — đều là “hình ảnh phi văn bản” nên ngưỡng chỉ là 3:1. Lõi sao gần TRÙNG màu nền header
-           (đo: **1,05** ở tối · **1,10** ở sáng) nên ngôi sao LỚN mang hình khối, lõi đọc như một
-           “lỗ khoét” — đúng hai tầng như ảnh mẫu, không phải một khối đặc.
-           ⛔ Hai `fill` KHÔNG viết thẳng trong markup — đổi qua token, đừng hard-code lại. -->
-      <!-- ⟳ CHỐT CỦA LƯỢT “THÊM VÒNG TRÒN PHÍA NGOÀI” — ĐỌC KHỐI NÀY TRƯỚC: các số ở khối chú
-           thích NGAY TRÊN (`4 đỉnh sao ở 2 → 42`, `sao lớn 40,01px`) là của bản **KHÔNG có vòng
-           tròn**; bản đang dùng có **3 phần tử**:
-           · `<circle class="logo-ring" r="19" stroke-width="2">` ⇒ mép NGOÀI đúng **r=20** (2 → 42),
-             ĐÚNG bằng mép ngoài của đường tròn cam cũ ⇒ vẫn **zero layout shift** với cả 2 bản trước;
-           · sao LỚN thu còn **R=13,5** (đỉnh 8,5 → 35,5) để nằm trọn trong lòng vòng (bán kính
-             trong 18 ⇒ dư **4,5**) — vẫn CÙNG MỘT DẠNG, chỉ đổi R (4 cung cubic, điều khiển ở
-             0,10R và 0,40R như bản cũ, nên dáng sao không đổi);
-           · sao NHỎ giữ nguyên tỉ lệ **0,52** với sao lớn ⇒ R=7,02.
-           Vẫn ĐÚNG 2 MÀU: vòng + sao lớn = `--logo-outer` · sao nhỏ = `--logo-inner`.
-           ⛔ Vòng KHÔNG được có `fill` (`fill: none` trong CSS): đổ nền đặc là mất luôn tầng NGOÀI
-           của ngôi sao — nó chìm vào nền vòng và logo chỉ còn thấy sao nhỏ. -->
-      <svg class="theme-logo-ico" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-        <circle class="logo-ring" cx="22" cy="22" r="19"/>
-        <path class="logo-star-out" d="M22 8.5 C23.35 16.6 27.4 20.65 35.5 22 C27.4 23.35 23.35 27.4 22 35.5 C20.65 27.4 16.6 23.35 8.5 22 C16.6 20.65 20.65 16.6 22 8.5 Z"/>
-        <path class="logo-star-in" d="M22 14.98 C22.702 19.192 24.808 20.298 29.02 22 C24.808 23.702 22.702 24.808 22 29.02 C21.298 24.808 19.192 23.702 14.98 22 C19.192 20.298 21.298 19.192 22 14.98 Z"/>
-      </svg>
-    </button>
+    <!-- 🗑 2026-12-10 (tiếp 8, yêu cầu "bỏ icon này", ảnh = vòng tròn xanh + sao 4 cánh):
+         NÚT LOGO NGÔI SAO Ở HEADER ĐÃ BỊ GỠ. Đổi sáng/tối vẫn còn ở hàng "Giao diện" trong tấm
+         Cài đặt (themeToggle) — ⛔ đừng gắn lại nút này nếu chưa hỏi.
+         Mã bị xoá: <button class="theme-logo" id="themeLogoBtn"> + <svg class="theme-logo-ico"> (vòng
+         .logo-ring + sao lớn .logo-star-out + sao nhỏ .logo-star-in). CSS .theme-logo* vẫn giữ trong tệp
+         nhưng không còn phần tử nào khớp; syncThemeToggle()/spinThemeLogo() đã bọc "if (!btn) return"
+         nên không lỗi. Muốn dựng lại: chép lại khối này ngay trước <div class="title-wrap">. -->
+
     <div class="title-wrap">
       <!-- 🗑 2026-11-19: BỎ dòng tiêu đề “abcdefghz” (yêu cầu “bỏ hàng chữ này”, ảnh = đúng dòng
            chữ navy đậm ở header). Header nay chỉ còn TÊN TỆP (`.header-sub`). ⛔ Đừng dựng lại tiêu đề. -->
@@ -11950,6 +11957,10 @@ function processFile(file) {
       /* ⬅ 2026-11-06: tệp xuất ra RỒI nhập lại (hoặc tệp không có cột tháng) vẫn giữ được kỳ —
          đọc cụm `kỳ-tháng/năm` trong cột này khi cột tháng trống (xem `kyTuSoHD`). */
       const cSoHD   = fc('SỐ HD NỢ','SỐ HĐ NỢ','SO HD NO','SO_HD_NO','SỐ HĐ','SO HD');
+      /* ➕ 2026-12-10 (yêu cầu “hiển thị cột ID_Hdon trong file excel”): mã hoá đơn riêng của công
+         điện. CỘT KHÔNG BẮT BUỘC — tệp không có cột này thì `cIdHd === null` ⇒ `id_hdon` để trống,
+         tấm thanh toán tự dùng 10 số cuối của `so_tbi` như cũ. ⛔ Đừng thêm vào `_du9Cot` bên dưới. */
+      const cIdHd   = fc('ID_HDON','IDHDON','ID HDON','ID_HDON ', 'ID HOA DON','ID_HOA_DON');
 
       /* 🚫 KIỂM TRA ĐỊNH DẠNG (2026-11-27): đủ **9 cột bắt buộc** để hiển thị được bất cứ thứ gì —
          MA KH · TEN KH · DIA CHI · MA SO GCS · DANH SO · THANG NO · TIEN NO · SDT · SO TBI.
@@ -12054,6 +12065,7 @@ function processFile(file) {
           tien_no: parseVnNumber(r[cTien]),
           dien_thoai: String(r[cDt]||'').trim().replace(/\.0$/,''),
           so_tbi: String(r[cSoTbi]||'').trim(),
+          id_hdon: String(r[cIdHd]||'').trim(),   // ➕ 2026-12-10: cột “ID_HDON” (có thì dùng, không có thì '')
           ghi_chu: fileGhiChu || oldGhiChu[key] || '',
           nhan_vien: String(r[cNV]||'').trim(),
           ma_nhom: String(r[cMaNhom]||r[cNhom]||'').trim(),
@@ -15932,7 +15944,7 @@ function renderCards(q='') {
            · Ảnh khách vẫn mở được từ tấm “Chi tiết” (nút “Ảnh” → photoTap).
            · Bỏ luôn lớp has-dir trên khối — CSS .kh-phone-row.has-dir nay không còn phần tử nào dùng.
            ⛔ KHÔNG viết dấu backtick trong chú thích này (nó nằm TRONG một template literal). -->
-      <div class="kh-phone-row">${phone ? `<a class="kh-phone" href="tel:${phone.replace(/[^0-9+]/g,'')}" onclick="event.stopPropagation()"><svg class="ic" width="15" height="15" aria-hidden="true" style="margin-right:2px"><use href="#i-call"/></svg>${hi(phone,q)}</a>` : ''}<button type="button" class="kh-chev" data-ma="${esc(r.ma_khach_hang)}" onclick="event.stopPropagation();openCardFn(this)" ondblclick="event.stopPropagation()" aria-label="Mở menu Tiện ích của khách">Tiện ích</button></div>
+      <div class="kh-phone-row">${phone ? `<a class="kh-phone" href="tel:${phone.replace(/[^0-9+]/g,'')}" onclick="event.stopPropagation()"><svg class="ic" width="15" height="15" aria-hidden="true" style="margin-right:2px"><use href="#i-call"/></svg>${hi(phone,q)}</a>` : ''}</div>
     </div>`;
   }).join('');
   fitGhiChuInputs();
@@ -16589,6 +16601,15 @@ function zaloChatUrl(phone) {
   if (d.length < 9) return '';
   return 'https://zalo.me/' + (d.charAt(0) === '0' ? '84' + d.slice(1) : d);
 }
+/* ➕ 2026-12-10 (yêu cầu “cho các chức năng nút tiện ích vô menu khi nhấn giữ sđt, và bỏ nút tiện
+   ích”): 3 mục của nút “Tiện ích” trên thẻ đã DỜI vào hộp NHẤN-GIỮ SĐT `#lpSdtBox` (dưới “Sao
+   chép”, trên “Đóng”). Nút `.kh-chev` “Tiện ích” đã GỠ khỏi markup thẻ ⇒ hộp `#cardFnBox`
+   (`cardFnEl` · `openCardFn` · `cardFnX`) nay KHÔNG còn chỗ gọi — GIỮ NGUYÊN mã (không xoá) để
+   bật lại dễ, nhưng ⛔ đừng gắn lại nút nếu chưa hỏi.
+   Mã KH của thẻ đang mở hộp giữ ở biến `_lpSdtMa` (⛔ không nhét mã vào chuỗi HTML — dữ liệu
+   tệp có thể chứa dấu nháy); mở hộp từ chỗ KHÔNG có thẻ (liên kết `tel:` trong tấm Chi tiết) ⇒
+   mã rỗng ⇒ 3 mục này ẨN (`display: none`), hộp trông y như cũ. */
+let _lpSdtMa = '';
 /* Mở hộp: dựng MỘT LẦN rồi dùng lại (y như `lpShowCopyBox`) — mỗi lần mở chỉ đổi số + 2 `href`. */
 function lpSdtChay() {
   const el = _lpSdtEl;
@@ -16629,12 +16650,26 @@ function lpSdtChay() {
           '<svg class="ic" width="16" height="16" aria-hidden="true" style="vertical-align:middle">' +
           '<use href="#i-zalo"/></svg>Nhắn Zalo</a>' +
         '<button class="lpsdt-act" data-act="copy" type="button"><svg class="ic" width="16" height="16" ' +
-          'aria-hidden="true" style="vertical-align:middle"><use href="#i-copy"/></svg>Sao chép</button>' +
+          'aria-hidden="true" style="vertical-align:middle"><use href="#i-copy"/></svg>Copy SĐT</button>' +
+        /* 2026-12-10 (tiếp 9): nhãn “Sao chép” → **“Copy SĐT”** (yêu cầu “đổi chữ sao chép thành Copy SĐT”).
+           Mục này copy ĐÚNG SỐ điện thoại (`lpSdtCopy`) nên tên mới nói đúng việc nó làm; ⛔ đừng nhầm
+           với “Copy tin nhắn” ngay dưới (câu nhắc nợ, `lpCopy`). */
+        /* ➕ 2026-12-10: 3 mục DỜI TỪ nút “Tiện ích” trên thẻ sang đây (xem chú thích ở `_lpSdtMa`).
+           Cùng lớp `.lpsdt-act` nên tự ăn màu/nét/viền của hộp; ⛔ đừng đổi sang lớp khác. */
+        '<button class="lpsdt-act" data-act="fncopy" type="button"><svg class="ic" width="16" height="16" ' +
+          'aria-hidden="true" style="vertical-align:middle"><use href="#i-copy"/></svg>Copy tin nhắn</button>' +
+        '<button class="lpsdt-act" data-act="fnnotice" type="button"><svg class="ic" width="16" height="16" ' +
+          'aria-hidden="true" style="vertical-align:middle"><use href="#i-receipt"/></svg>Xem thông báo</button>' +
+        '<button class="lpsdt-act" data-act="fndetail" type="button"><svg class="ic" width="16" height="16" ' +
+          'aria-hidden="true" style="vertical-align:middle"><use href="#i-note"/></svg>Xem chi tiết</button>' +
         '<button class="lpcb-btn" type="button">Đóng</button>' +
       '</div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) lpCloseSdtBox(); });
     ov.querySelector('.lpcb-btn').addEventListener('click', lpCloseSdtBox);
     ov.querySelector('[data-act="copy"]').addEventListener('click', lpSdtCopy);
+    ov.querySelector('[data-act="fncopy"]').addEventListener('click', lpSdtFnCopy);
+    ov.querySelector('[data-act="fnnotice"]').addEventListener('click', lpSdtFnNotice);
+    ov.querySelector('[data-act="fndetail"]').addEventListener('click', lpSdtFnDetail);
     document.body.appendChild(ov);
   }
   ov.querySelector('.lpsdt-num').textContent = num;
@@ -16652,6 +16687,12 @@ function lpSdtChay() {
     _nameEl.textContent = _ten;
     _nameEl.style.display = _ten ? '' : 'none';
   }
+  /* ➕ 2026-12-10: nhớ THẺ đang mở hộp + ẩn 3 mục “tiện ích” khi không có thẻ (xem `_lpSdtMa`). */
+  _lpSdtMa = _ma;
+  ['fncopy', 'fnnotice', 'fndetail'].forEach(function (a) {
+    const b = ov.querySelector('[data-act="' + a + '"]');
+    if (b) b.style.display = _ma ? '' : 'none';
+  });
   ov.querySelector('[data-act="call"]').setAttribute('href', 'tel:' + num);
   const za = ov.querySelector('[data-act="zalo"]');
   if (z) { za.setAttribute('href', z); za.style.display = ''; }
@@ -16683,6 +16724,18 @@ function lpSdtCopy() {
   }
 }
 function lpCloseSdtBox() { const ov = document.getElementById('lpSdtBox'); if (ov) ov.classList.remove('on'); }
+/* ➕ 2026-12-10: 3 mục dời từ nút “Tiện ích” trên thẻ — ĐÚNG 3 hàm đã có của menu cũ
+   (`lpCopy` · `openPayPanel` · `openCardDetail`), ⛔ không viết bản thứ hai.
+   Đóng hộp TRƯỚC rồi mới chạy (giống `cardFnCopy`/`cardFnNotice`/`cardFnDetail`) để tấm mới không
+   mở chồng lên hộp đang hiện. */
+function lpSdtFnCard() {
+  if (!_lpSdtMa) return null;
+  const sel = window.CSS && CSS.escape ? CSS.escape(_lpSdtMa) : _lpSdtMa;
+  return document.querySelector('.kh-card[data-ma="' + sel + '"]');
+}
+function lpSdtFnCopy() { const c = lpSdtFnCard(); lpCloseSdtBox(); if (c) lpCopy(c); }
+function lpSdtFnNotice() { const c = lpSdtFnCard(); lpCloseSdtBox(); if (c) openPayPanel(c); }
+function lpSdtFnDetail() { const c = lpSdtFnCard(); lpCloseSdtBox(); if (c) openCardDetail(c); }
 function lpSdtDown(e) {
   if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const el = lpSdtTarget(e.target);
@@ -17344,12 +17397,19 @@ function cdCopy(btn) {
 //    (`capturePayShot()` + `#shotModal`). Trước đây nó chỉ để hiển thị.
 //    ⟳ 2026-10-16f: chụp xong là **lưu thẳng xuống máy** (`shotSaveToDevice()`) — `#shotModal`
 //    thành đường dự phòng. (Khoảng 2026-10-16c có bản mở bảng chia sẻ; nay đã bỏ theo yêu cầu.)
-// ⛔ KHÔNG có dòng “ID hóa đơn” của ảnh: dữ liệu không có cột đó (người dùng đã chốt bỏ).
+// ⟳ 2026-12-10: dòng “ID hóa đơn: …” ĐÃ DỰNG LẠI (yêu cầu “dựng lại … như ảnh”) — số lấy từ
+// cột **`ID_HDON`** của tệp. ⛔ KHÔNG lấy `so_tbi` nữa (yêu cầu 2026-12-10: “đọc cột đó chứ không phải
+// cột số tbi”) — tệp thiếu cột hoặc dòng trống thì hiện “—”, không hiện số thiết bị thay thế.
 let _payRecs = [];   // ⛔ KHÔNG còn `_paySel`: ô tích đã thành hình hiển thị (2026-10-13h) nên không còn trạng thái chọn để theo dõi.
 
 // Icon mã QR của ảnh (3 ô định vị + 4 chấm) — vẽ tại chỗ vì sprite `#__icon-sprite` không có
 // icon này; `stroke="currentColor"` để icon tự theo màu xanh của theme.
-const IC_QR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3.2" y="3.2" width="6.6" height="6.6" rx="1.4"/><rect x="14.2" y="3.2" width="6.6" height="6.6" rx="1.4"/><rect x="3.2" y="14.2" width="6.6" height="6.6" rx="1.4"/><path d="M14.2 14.2h2.6v2.6h-2.6zM18.9 14.2h1.9v1.9M14.2 18.9v1.9h2.6M19.6 19.6h1.2v1.2"/></svg>';
+/* ⟳ 2026-12-10 (tiếp 6, yêu cầu “đổ icon qrcode và địa chỉ của bảng xem thông báo kh sang ảnh này”):
+   icon MỚI của nút QR — 4 GÓC NGOẶC bao quanh (khung quét) + 3 ô vuông đặc + 1 chấm + 1 vạch,
+   đúng dáng ảnh người dùng gửi (kiểu “quét mã”, không còn 3 ô rỗng như bản cũ).
+   ⚠️ Vẽ TẠI CHỖ, không thêm sprite: `#i-qr` không có trong sprite và ảnh chụp tấm này chép SVG
+   theo computed style nên hình vẽ thẳng bằng `fill`/`stroke` là an toàn nhất. */
+const IC_QR = '<img class="pay-qr-img" alt="" width="38" height="38" src="data:image/webp;base64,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">';   /* ⟳ 2026-12-10 (tiếp 10, yêu cầu “copy ảnh này vô luôn”): thay hình SVG vẽ tay bằng CHÍNH ảnh người dùng gửi — cắt sát viên bo góc rồi phóng lên 76×76 (hiện 38px), nhúng base64 để app vẫn là MỘT tệp HTML. Muốn đổi hình: sửa đúng chuỗi data URI này. */   /* ⟳ 2026-12-10 (tiếp 7, yêu cầu “ảnh qrcode giống tôi gửi”): vẽ lại **ĐẬM hơn và to hơn** (28px, nét 2,3, các ô 4px, thêm 2 ô nhỏ bên phải) cho giống ô icon trong ảnh. */
 
 // Dấu tick trắng cho ô tích ở tấm thanh toán (2026-10-13h) — sprite `#__icon-sprite` KHÔNG có
 // icon này nên vẽ tại chỗ, cùng cách với `IC_QR` ngay trên. `stroke="currentColor"` để màu tick
@@ -17383,8 +17443,9 @@ function renderPay() {
       <div class="pay-inv-l2">
         <span class="pay-cb on" aria-hidden="true">${IC_CHECK}</span>
         <span class="pay-badge">HĐ tiền điện</span>
+        <span class="pay-notice">Xem giấy báo</span>
       </div>
-      <div class="pay-inv-amt">${fmtHtml(x.tien_no)} VNĐ</div>
+      <div class="pay-inv-amt"><span class="pay-inv-id">ID hóa đơn: <b>${esc(x.id_hdon) || '—'}</b></span><span class="pay-inv-sum">${fmtHtml(x.tien_no)} VNĐ</span></div>
     </div>`).join('');
   body.innerHTML = `
     <div class="pay-row">
@@ -17399,7 +17460,10 @@ function renderPay() {
       <button class="pay-qr" type="button" title="Chụp tấm này thành ảnh" aria-label="Chụp màn hình" onclick="capturePayShot()">${IC_QR}</button>
     </div>
     <span class="pay-name">${esc(r.ten_khach_hang) || '—'}</span>
-    ${r.dia_chi ? `<div class="pay-addr"><svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-pin"/></svg><span>${esc(r.dia_chi)}</span></div>` : ''}
+    <!-- ⟳ 2026-12-10 (tiếp 6): GHIM ĐỎ ĐẶC như ảnh người dùng gửi (bản cũ là ghim nét rỗng #i-pin).
+         Vẽ TẠI CHỖ — ⛔ đừng đổi sang #i-pin: sprite đó còn dùng cho nút “Dẫn đường” ở thẻ KH và
+         phải giữ nét rỗng ở đó. Lỗ tròn cắt bằng fill-rule: evenodd. ⛔ Không được dùng dấu nháy ngược trong khối này. -->
+    ${r.dia_chi ? `<div class="pay-addr"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.4c-3.95 0-7.15 3.2-7.15 7.15 0 5.3 7.15 12.05 7.15 12.05s7.15-6.75 7.15-12.05C19.15 5.6 15.95 2.4 12 2.4Zm0 10.3a3.15 3.15 0 1 0 0-6.3 3.15 3.15 0 0 0 0 6.3Z"/></svg><span>${esc(r.dia_chi)}</span></div>` : ''}
     <div class="pay-count">Quý khách có <b>${n}</b> hóa đơn cần thanh toán</div>
     <div class="pay-row">
       <span class="pay-cb on" aria-hidden="true">${IC_CHECK}</span>
