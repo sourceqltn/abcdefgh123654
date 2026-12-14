@@ -6930,8 +6930,8 @@ body.light-mode mark { background: rgba(59,130,246,0.2); color: #1d4ed8; }
    `.modal` để không hở dải màu — `.modal` là `#1a1d24`, theme sáng `#f0f1f4`). */
 .pay-foot { position: sticky; bottom: 0; margin-top: 8px; padding: 8px 16px 17px; border-top: 1px solid var(--border); background: #1a1d24; }   /* ⟳ 2026-11-01 (“bỏ hàng trắng giữa 2 hàng số tiền”): đệm trên 15 → **8px**. */
 .pay-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pay-foot-lb { font-size: 18px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-10 (tiếp 11, “chữ Tổng số tiền lớn hơn 1 tí” + nét mỏng): 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4, yêu cầu “chữ Tổng số tiền lớn hơn 1 tí và nét mỏng lại”): `16px/700` → **`17px/600`**. */
-.pay-foot-val { font-size: 18px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-10 (tiếp 11): cùng nấc với nhãn — 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4): cùng nấc với nhãn — **`17px/600`** (trước `16px/700`), hai bên vẫn cùng cỡ và cùng mép phải. */
+.pay-foot-lb { font-size: 17px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-14 (yêu cầu “cho kích cỡ hàng này nhỏ lại 1 tí”): 18px/500 → 17px/500 (nhỏ 1px, nét giữ 500). */   /* ⟳ 2026-12-10 (tiếp 11, “chữ Tổng số tiền lớn hơn 1 tí” + nét mỏng): 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4, yêu cầu “chữ Tổng số tiền lớn hơn 1 tí và nét mỏng lại”): `16px/700` → **`17px/600`**. */
+.pay-foot-val { font-size: 17px; font-weight: 500; color: #dc2626; }   /* ⟳ 2026-12-14: cùng nấc với nhãn — 18px → **17px/500** (vẫn cùng cỡ, cùng mép phải). */   /* ⟳ 2026-12-10 (tiếp 11): cùng nấc với nhãn — 17px/600 → 18px/500. */   /* ⟳ 2026-12-10 (tiếp 4): cùng nấc với nhãn — **`17px/600`** (trước `16px/700`), hai bên vẫn cùng cỡ và cùng mép phải. */
 /* ⛔ MỖI SỐ TIỀN TRONG TẤM CHỈ MỘT MÀU — ⟳ 2026-10-13j (yêu cầu: “tôi muốn số tiền chỉ hiển thị
    1 màu”).
    NGUYÊN NHÂN GỐC: `fmtHtml()` bọc **chữ số ĐẦU** của mọi số 1.000.000–1.999.999 vào
@@ -11958,8 +11958,9 @@ function processFile(file) {
          đọc cụm `kỳ-tháng/năm` trong cột này khi cột tháng trống (xem `kyTuSoHD`). */
       const cSoHD   = fc('SỐ HD NỢ','SỐ HĐ NỢ','SO HD NO','SO_HD_NO','SỐ HĐ','SO HD');
       /* ➕ 2026-12-10 (yêu cầu “hiển thị cột ID_Hdon trong file excel”): mã hoá đơn riêng của công
-         điện. CỘT KHÔNG BẮT BUỘC — tệp không có cột này thì `cIdHd === null` ⇒ `id_hdon` để trống,
-         tấm thanh toán tự dùng 10 số cuối của `so_tbi` như cũ. ⛔ Đừng thêm vào `_du9Cot` bên dưới. */
+         điện. CỘT KHÔNG BẮT BUỘC — tệp không có cột này thì `cIdHd === null` ⇒ `id_hdon` để trống
+         và tấm thanh toán hiện “ID hóa đơn: —” (⟳ 2026-12-10 tiếp 5 đã BỎ đường lấy 10 số cuối
+         `so_tbi`). ⛔ Đừng thêm vào `_du9Cot` bên dưới. */
       const cIdHd   = fc('ID_HDON','IDHDON','ID HDON','ID_HDON ', 'ID HOA DON','ID_HOA_DON');
 
       /* 🚫 KIỂM TRA ĐỊNH DẠNG (2026-11-27): đủ **9 cột bắt buộc** để hiển thị được bất cứ thứ gì —
@@ -18668,6 +18669,10 @@ function exportExcel(mode) {
     'TIEN NO': r.tien_no || '',
     'SDT': r.dien_thoai || '',
     'SO TBI': r.so_tbi || '',
+    /* ➕ 2026-12-14 (yêu cầu “xuất ra rồi nhập lại vẫn giữ mã hóa đơn”): ghi cột mã hoá đơn để tệp
+       xuất ra RỒI NHẬP LẠI vẫn có `id_hdon` (thiếu cột này ⇒ `processFile` để trống ⇒ tấm thanh toán
+       hiện “ID hóa đơn: —”). CỘT KHÔNG BẮT BUỘC khi nạp — ⛔ đừng thêm vào `_du9Cot`. */
+    'ID_HDON': r.id_hdon || '',
     'GHI CHU': r.ghi_chu || '',
     'ABC': r.abc || '',
     'VI TRI DA CAP NHAT': vitriCapNhat(r.ma_khach_hang),
